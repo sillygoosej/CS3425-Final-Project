@@ -3,7 +3,6 @@ require "dbLogin.php";
 session_start();
 ?>
 <?php
-// user clicked the login button */
 echo "<form action = 'cust_login.php' method = 'POST'>";
 echo "<input type='submit' name ='return_main1' value='Return to main page'>";
 echo "</form>";  
