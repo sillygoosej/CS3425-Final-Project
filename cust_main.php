@@ -80,15 +80,6 @@
         echo "</table>";
         }
     }
-    if (isset($_POST["changePassword"])) {
-    echo "<form action='cust_login.php' method='POST'>";
-    echo "Enter old password: ";
-    echo "<input type='password' name='old_password'><br>";
-    echo "Enter new password: ";
-    echo "<input type='password' name='new_password'><br>";
-    echo "<input type='submit' name ='updatePassword' value='Update Password'>";
-    echo "</form>";
-    }
 
 if (isset($_POST["viewOrders"])) {
     $orders = get_orders($_SESSION["username"]);
