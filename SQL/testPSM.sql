@@ -78,3 +78,23 @@ call log_product_update(1011, 'UPDATE',
 	1, null, null);
 select * from product where product_id = 1011;
 select * from productHistory where product_id = 1011;
+
+
+select * from hasInCart;
+
+select product_id, (select price from product p where p.product_id = hic.product_id) price, 
+	quantity, (select price * quantity) subtotal from hasInCart hic where hic.customer_id = 101;
+
+select sum((select price from product p where p.product_id = hic.product_id) * quantity) from hasInCart hic where hic.customer_id = 100;
+
+update hasInCart set quantity = 10 where customer_id = 101 and product_id = 1004;
+
+delete from hasInCart where customer_id = 101 and product_id = 1006;
+
+insert into hasInCart values (101, 1011, 10);
+
+update hasInCart set quantity = 10 where customer_id = 101 and product_id = 1004;
+
+select quantity from hasInCart where customer_id = 101 and product_id = 1011;
+
+

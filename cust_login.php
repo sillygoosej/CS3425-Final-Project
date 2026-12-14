@@ -16,15 +16,16 @@ if ( isset($_POST["login"]) ) {
     echo "<input type='submit' name ='login2' value='login'>";
     echo "</form>";
 }
+
 if (isset($_POST["login2"])) {
     if (authenticateCust($_POST["username"], $_POST["pwd"]) == 1) {
         $_SESSION["username"]=$_POST["username"];
         header("LOCATION:cust_main.php");
         return;
     }
-else {
-echo '<p style="color:red">incorrect username and password</p>';
-}
+    else {
+        echo '<p style="color:red">incorrect username and password</p>';
+    }
 }
 
 if (isset($_POST["logout"])) {

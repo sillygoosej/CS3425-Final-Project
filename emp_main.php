@@ -9,7 +9,6 @@
             session_start();
         ?>
         <h2>Welcome to our online store! - Employee View!</h2>
-        <br>
         <p3>What would you like to do? Please click one of the buttons</p3>
         <br>
         <?php
@@ -17,10 +16,10 @@
         # Placed to the front so these are changed before any display!
         if(isset($_POST["changeType"])) {
             if ($_POST["changeType"] == "Price" and is_numeric($_POST["changeAmt"])) {
-            change_prod_price($_POST["prodID"], $_POST["changeAmt"]);
+            change_prod_price($_POST["prodID"], $_POST["changeAmt"], 1); # NOTE!!! Employee ID hard set to 1, PLEASE FIX TO PROPER FETCH
             }
             if ($_POST["changeType"] == "Stock" and is_numeric($_POST["changeAmt"])) {
-                change_prod_stock($_POST["prodID"], $_POST["changeAmt"]);
+                change_prod_stock($_POST["prodID"], $_POST["changeAmt"], 1); # NOTE!!! Employee ID hard set to 1, PLEASE FIX TO PROPER FETCH
             }
         }
 
@@ -85,7 +84,7 @@
 
             echo "<form action = 'emp_main.php' method = 'POST' >";
             echo "<p>Change Price : ";
-            echo "<input type='text' name='changeAmt'></td>";
+            echo "<input type='text' name='changeAmt'>";
             echo "<input type='hidden' name='changeType' value='Price'>";
             echo "<input type='hidden' name='prodID' value=" . $_POST["prodID"] . ">";
             echo "<input type='submit' value='select' name='prodSelect'>";
@@ -93,7 +92,7 @@
 
             echo "<form action = 'emp_main.php' method = 'POST' >";
             echo "<p>Change Stock : ";
-            echo "<input type='text' name='changeAmt'></td>";
+            echo "<input type='text' name='changeAmt'>";
             echo "<input type='hidden' name='changeType' value='Stock'>";
             echo "<input type='hidden' name='prodID' value=" . $_POST["prodID"] . ">";
             echo "<input type='submit' value='select' name='prodSelect'>";

@@ -17,7 +17,8 @@ function get_products($category)
 {
     try {
         $dbh = connectDB();
-        $statement = $dbh->prepare("SELECT category_name, product_name, description, price, act_stock FROM product where category_name = :category and discontinued != 'yes'");
+        $statement = $dbh->prepare("SELECT category_name, product_name, description, price, act_stock, 
+            product_id FROM product where category_name = :category and discontinued != 'yes'");
         $statement->bindParam(":category", $category);
         $statement->execute();
         return $statement->fetchAll();
@@ -111,16 +112,17 @@ function get_price_history($prodID) {
     }
 }
 
-function change_prod_price($prodID, $newPrice) {
+function change_prod_price($prodID, $newPrice, $empID) {
     try {
         $dbh = connectDB();
         $statement = $dbh->prepare("CALL log_product_update(:prodID, 'UPDATE', 
             (select price from product where product_id = :prodID), :newPrice, 
             (select act_stock from product where product_id = :prodID), 
             (select act_stock from product where product_id = :prodID), 
-            1, null, null)"); # NOTE!!! Employee ID hard set to 1, PLEASE FIX TO PROPER FETCH
+            :empID, null, null)");
         $statement->bindParam(":prodID", $prodID);
         $statement->bindParam(":newPrice", $newPrice);
+        $statement->bindParam(":empID", $empID);
         $statement->execute();
         return $statement->fetchAll();
         $dbh = null;
@@ -130,18 +132,103 @@ function change_prod_price($prodID, $newPrice) {
     }
 }
 
-function change_prod_stock($prodID, $newStock) {
+function change_prod_stock($prodID, $newStock, $empID) {
     try {
         $dbh = connectDB();
         $statement = $dbh->prepare("CALL log_product_update(:prodID, 'UPDATE', 
             (select price from product where product_id = :prodID), 
             (select price from product where product_id = :prodID),
             (select act_stock from product where product_id = :prodID), :newStock, 
-            1, null, null)"); # NOTE!!! Employee ID hard set to 1, PLEASE FIX TO PROPER FETCH
+            :empID, null, null)");
         $statement->bindParam(":prodID", $prodID);
         $statement->bindParam(":newStock", $newStock);
+        $statement->bindParam(":empID", $empID);
         $statement->execute();
         return $statement->fetchAll();
+        $dbh = null;
+    } catch (PDOException $e) {
+        print "Error!" . $e->getMessage() . "<br/>";
+        die();
+    }
+}
+
+function get_cart_data($custID) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("SELECT product_id, (select price from product p where p.product_id = hic.product_id) price, 
+            quantity, (select price * quantity) subtotal from hasInCart hic where hic.customer_id = :custID");
+        $statement->bindParam(":custID", $custID);
+        $statement->execute();
+        return $statement->fetchAll();
+        $dbh = null;
+    } catch (PDOException $e) {
+        print "Error!" . $e->getMessage() . "<br/>";
+        die();
+    }
+}
+
+function get_cart_total($custID) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("SELECT sum((select price from product p where p.product_id = hic.product_id) * quantity) 
+            from hasInCart hic where hic.customer_id = :custID");
+        $statement->bindParam(":custID", $custID);
+        $statement->execute();
+        return $statement->fetch()[0];
+        $dbh = null;
+    } catch (PDOException $e) {
+        print "Error!" . $e->getMessage() . "<br/>";
+        die();
+    }
+}
+
+function update_cart($prodID, $newAmt, $custID) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("UPDATE hasInCart set quantity = :newAmt where customer_id = :custID and product_id = :prodID");
+        $statement->bindParam(":prodID", $prodID);
+        $statement->bindParam(":newAmt", $newAmt);
+        $statement->bindParam(":custID", $custID);
+        $statement->execute();
+        $dbh = null;
+    } catch (PDOException $e) {
+        print "Error!" . $e->getMessage() . "<br/>";
+        die();
+    }
+}
+
+function remove_from_cart($prodID, $custID) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("DELETE from hasInCart where customer_id = :custID and product_id = :prodID");
+        $statement->bindParam(":prodID", $prodID);
+        $statement->bindParam(":custID", $custID);
+        $statement->execute();
+        $dbh = null;
+    } catch (PDOException $e) {
+        print "Error!" . $e->getMessage() . "<br/>";
+        die();
+    }
+}
+
+function add_to_cart($prodID, $newAmt, $custID) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("SELECT quantity from hasInCart where customer_id = :custID and product_id = :prodID");
+        $statement->bindParam(":prodID", $prodID);
+        $statement->bindParam(":custID", $custID);
+        $statement->execute();
+        $oldVal = $statement->fetch()[0];
+
+        if($oldVal == null) {
+            $statement = $dbh->prepare("INSERT into hasInCart values (:custID, :prodID, :newAmt)");
+            $statement->bindParam(":prodID", $prodID);
+            $statement->bindParam(":newAmt", $newAmt);
+            $statement->bindParam(":custID", $custID);
+            $statement->execute();
+        }else{
+            update_cart($prodID, $newAmt + $oldVal, $custID);
+        }
         $dbh = null;
     } catch (PDOException $e) {
         print "Error!" . $e->getMessage() . "<br/>";
