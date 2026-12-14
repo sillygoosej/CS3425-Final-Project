@@ -1,4 +1,8 @@
+<!DOCTYPE html>
 <html>
+    <head>
+    <title>Online Store - Customer View</title>
+    </head>
     <?php
     require "common.php";
     ?>
@@ -43,41 +47,41 @@
         echo "Select a category: ";
         echo "<select name = 'categories' id = 'categories'>";
         foreach ($categories as $row) {
-        echo "<option value='" . $row[0] . "'>" . $row[0] . "</option>";
+            echo "<option value='" . $row[0] . "'>" . $row[0] . "</option>";
         }
         echo "</select>";
         echo "<input type='submit' name = 'submit' value='Submit'>";
         echo "</form>";
         if (isset($_POST["categories"])) {
-        $category = $_POST["categories"];
-        $products = get_products($category);
-        echo "<table>";
-        echo "<tr>";
-        echo "<th>Category</th>";
-        echo "<th>Product</th>";
-        echo "<th>Description</th>";
-        echo "<th>Price</th>";
-        echo "<th>In Stock</th>";
-        if (isset($_SESSION["username"])) {
-            echo "<th>Quantity to order</th>";
-            echo "<th>Add to Cart</th>";
-        }
-        echo "</tr>";
-        foreach ($products as $row) {
-        echo "<tr>";
-        echo "<td>" . $row[0] . "</td>";
-        echo "<td>" . $row[1] . "</td>";
-        echo "<td>" . $row[2] . "</td>";
-        echo "<td>" . $row[3] . "</td>";
-        echo "<td>" . $row[4] . "</td>";
-        if (isset($_SESSION["username"])) {
-             echo "<td><form action = 'cust_main.php' method = 'post'>";
-             echo "<input type='number' name='amount'></td>";
-             echo "<td><input type='submit' name = 'addToCart' value='Add to Cart'></form></td>";
-        }
-        echo "</tr>";
-        }
-        echo "</table>";
+            $category = $_POST["categories"];
+            $products = get_products($category);
+            echo "<table border=\"1\">";
+            echo "<tr>";
+            echo "<th>Category</th>";
+            echo "<th>Product</th>";
+            echo "<th>Description</th>";
+            echo "<th>Price</th>";
+            echo "<th>In Stock</th>";
+            if (isset($_SESSION["username"])) {
+                echo "<th>Quantity to order</th>";
+                echo "<th>Add to Cart</th>";
+            }
+            echo "</tr>";
+            foreach ($products as $row) {
+                echo "<tr>";
+                echo "<td>" . $row[0] . "</td>";
+                echo "<td>" . $row[1] . "</td>";
+                echo "<td>" . $row[2] . "</td>";
+                echo "<td>" . $row[3] . "</td>";
+                echo "<td>" . $row[4] . "</td>";
+                if (isset($_SESSION["username"])) {
+                     echo "<td><form action = 'cust_main.php' method = 'post'>";
+                     echo "<input type='number' name='amount'></td>";
+                     echo "<td><input type='submit' name = 'addToCart' value='Add to Cart'></form></td>";
+                }
+                echo "</tr>";
+            }
+            echo "</table>";
         }
     }
 
@@ -85,24 +89,24 @@
         $orders = get_orders($_SESSION["username"]);
         echo "All orders: ";
             foreach ($orders as $row) {
-            echo "<p> Order number "  . $row[0] . ", time "  . $row[1] .  ", status "   . $row[2] .  ", total "   . $row[3] .  "</p>";
-            $products = get_ProductOrders($_SESSION["username"], $row[0]);
-            echo "<table>";
-            echo "<tr>";
-            echo "<th>Product ID</th>";
-            echo "<th>Product Name</th>";
-            echo "<th>Price</th>";
-            echo "<th>Quantity</th>";
-            echo "</tr>";
-            foreach ($products as $productArray) {
+                echo "<p> Order number "  . $row[0] . ", time "  . $row[1] .  ", status "   . $row[2] .  ", total "   . $row[3] .  "</p>";
+                $products = get_ProductOrders($_SESSION["username"], $row[0]);
+                echo "<table border=\"1\">";
                 echo "<tr>";
-                echo "<td>" . $productArray[0] . "</td>";
-                echo "<td>" . $productArray[1] . "</td>";
-                echo "<td>" . $productArray[2] . "</td>";
-                echo "<td>" . $productArray[3] . "</td>";
+                echo "<th>Product ID</th>";
+                echo "<th>Product Name</th>";
+                echo "<th>Price</th>";
+                echo "<th>Quantity</th>";
                 echo "</tr>";
-            }
-            echo "</table>";
+                foreach ($products as $productArray) {
+                    echo "<tr>";
+                    echo "<td>" . $productArray[0] . "</td>";
+                    echo "<td>" . $productArray[1] . "</td>";
+                    echo "<td>" . $productArray[2] . "</td>";
+                    echo "<td>" . $productArray[3] . "</td>";
+                    echo "</tr>";
+                }
+                echo "</table>";
             }
     }
 

@@ -39,6 +39,42 @@ select * from product;
 set @reset_sample_data = 1;
 delete from product p where p.product_id = 1001;
 
+select * from orders;
+select * from hasProduct;
+select * from customer;
 
+insert into orders values
+	(11, '2026-12-13 09:00:00', 90.50, 'delivered', 103);
 
+insert into hasProduct values
+	(11, 1001, 1, 4.00),
+	(11, 1002, 1, 6.50),
+	(11, 1006, 2, 40.00);
 
+select time, action, old_stock, new_stock, 
+	(select IFNULL((select username from employee e where e.employee_id = ph.employee_id), (select username from customer c where c.customer_id = ph.customer_id))) user,
+	order_id from productHistory ph where (old_stock <> new_stock or isnull(old_stock)) and product_id = 1004;
+
+select username from employee where employee_id = 1;
+
+select IFNULL((select username from employee where employee_id = 100), (select username from customer where customer_id = 100));
+
+select time, action, old_stock, new_stock, 
+	(select ph.new_stock - (select ifnull((select ph.old_stock), 0))) diff,
+	(select IFNULL((select username from employee e where e.employee_id = ph.employee_id), 
+	(select username from customer c where c.customer_id = ph.customer_id))) user,
+	order_id from productHistory ph 
+	where (old_stock <> new_stock or isnull(old_stock)) and product_id = 1004;
+
+select time, action, old_price, new_price, 
+	(select CONCAT(round((1 - (ph.new_price / ph.old_price)) * 100, 1), "%")) diff,
+	(select username from employee e where e.employee_id = ph.employee_id) user
+	from productHistory ph 
+	where (old_price <> new_price or isnull(old_price)) and product_id = 1006;
+
+call log_product_update(1011, 'UPDATE', 
+	(select price from product where product_id = 1011), "123", 
+	(select act_stock from product where product_id = 1011), 200, 
+	1, null, null);
+select * from product where product_id = 1011;
+select * from productHistory where product_id = 1011;
