@@ -6,7 +6,7 @@
         <?php
             session_start();
         ?>
-        <p1>Welcome to our online store!</p1>
+        <p1>Welcome to our online store! - Customer View!</p1>
         <br>
         <p3>What would you like to do?</p3>
         <br>
@@ -81,40 +81,40 @@
         }
     }
 
-if (isset($_POST["viewOrders"])) {
-    $orders = get_orders($_SESSION["username"]);
-    echo "All orders: ";
-        foreach ($orders as $row) {
-        echo "<p> Order number "  . $row[0] . ", time "  . $row[1] .  ", status "   . $row[2] .  ", total "   . $row[3] .  "</p>";
-        $products = get_ProductOrders($_SESSION["username"], $row[0]);
-        echo "<table>";
-        echo "<tr>";
-        echo "<th>Product ID</th>";
-        echo "<th>Product Name</th>";
-        echo "<th>Price</th>";
-        echo "<th>Quantity</th>";
-        echo "</tr>";
-        foreach ($products as $productArray) {
+    if (isset($_POST["viewOrders"])) {
+        $orders = get_orders($_SESSION["username"]);
+        echo "All orders: ";
+            foreach ($orders as $row) {
+            echo "<p> Order number "  . $row[0] . ", time "  . $row[1] .  ", status "   . $row[2] .  ", total "   . $row[3] .  "</p>";
+            $products = get_ProductOrders($_SESSION["username"], $row[0]);
+            echo "<table>";
             echo "<tr>";
-            echo "<td>" . $productArray[0] . "</td>";
-            echo "<td>" . $productArray[1] . "</td>";
-            echo "<td>" . $productArray[2] . "</td>";
-            echo "<td>" . $productArray[3] . "</td>";
+            echo "<th>Product ID</th>";
+            echo "<th>Product Name</th>";
+            echo "<th>Price</th>";
+            echo "<th>Quantity</th>";
             echo "</tr>";
-        }
-        echo "</table>";
-        }
-}
+            foreach ($products as $productArray) {
+                echo "<tr>";
+                echo "<td>" . $productArray[0] . "</td>";
+                echo "<td>" . $productArray[1] . "</td>";
+                echo "<td>" . $productArray[2] . "</td>";
+                echo "<td>" . $productArray[3] . "</td>";
+                echo "</tr>";
+            }
+            echo "</table>";
+            }
+    }
 
-if (isset($_POST["changePassword"])) {
-    echo "<form action='cust_login.php' method='POST'>";
-    echo "Enter old password: ";
-    echo "<input type='password' name='old_password'><br>";
-    echo "Enter new password: ";
-    echo "<input type='password' name='new_password'><br>";
-    echo "<input type='submit' name ='updatePassword' value='Update Password'>";
-    echo "</form>";
-}
+    if (isset($_POST["changePassword"])) {
+        echo "<form action='cust_login.php' method='POST'>";
+        echo "Enter old password: ";
+        echo "<input type='password' name='old_password'><br>";
+        echo "Enter new password: ";
+        echo "<input type='password' name='new_password'><br>";
+        echo "<input type='submit' name ='updatePassword' value='Update Password'>";
+        echo "</form>";
+    }
 
     ?>
     </body>

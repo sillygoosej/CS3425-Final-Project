@@ -4,6 +4,7 @@ session_start();
 echo "<form action = 'emp_login.php' method = 'POST'>";
 echo "<input type='submit' name ='return_main1' value='Return to main page'>";
 echo "</form>";  
+
 if (isset($_POST["login"])) {
     echo "<form action = 'emp_login.php' method='POST'>";
     echo "username: ";
@@ -14,6 +15,7 @@ if (isset($_POST["login"])) {
     echo "<input type='submit' name ='login1' value='login'>";
     echo "</form>";
 }
+
 if ( isset($_POST["login1"]) ) {
     if (empPasswordCheck($_POST["username"], $_POST["pwd"]) == 1){
         $_SESSION["username"]=$_POST["username"];
@@ -31,6 +33,7 @@ if ( isset($_POST["login1"]) ) {
     echo '<p style="color:red">incorrect username and password</p>';
     }
 }
+
 if ( isset($_POST["changePassword"]) ) {
     echo "<form action='emp_login.php' method='POST'>";
     echo "Enter old password: ";
@@ -40,6 +43,7 @@ if ( isset($_POST["changePassword"]) ) {
     echo "<input type='submit' name ='updatePassword' value='Update Password'>";
     echo "</form>";
 }
+
 if (isset($_POST["updatePassword"])) {
     if (empPasswordCheck($_SESSION["username"], $_POST["old_password"]) == 1) {
         passwordUpdateEmp($_SESSION["username"], $_POST["old_password"], $_POST["new_password"]);
@@ -56,7 +60,9 @@ if (isset($_POST["updatePassword"])) {
         echo "</form>";
     } 
 }
+
 if (isset($_POST["return_main1"]) or isset($_POST["return_main2"])) {
     header("LOCATION:emp_main.php");
 }
+
 ?>
