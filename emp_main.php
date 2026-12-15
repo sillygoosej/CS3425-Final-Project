@@ -23,11 +23,11 @@
             }
         }
 
-        if (isset($_SESSION["username"])) {
-            echo '<p align="right"> Welcome '. $_SESSION["username"].'</p>';
+        if (isset($_SESSION["username"]) and !isset($_POST["logout"])) {
+            echo '<p> Welcome '. $_SESSION["username"].'</p>';
             echo "<form action = 'emp_main.php' method = 'POST' >";
-            echo "<p align='right'>";
-            echo "<input type='submit' value='logout (double click)' name='logout'>";
+            echo "<p>";
+            echo "<input type='submit' value='logout' name='logout'>";
             echo "<input type='submit' value='update product' name='updateProduct'>";
             echo "</p>";
             echo "</form>";

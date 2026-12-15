@@ -20,6 +20,7 @@ if ( isset($_POST["login"]) ) {
 if (isset($_POST["login2"])) {
     if (authenticateCust($_POST["username"], $_POST["pwd"]) == 1) {
         $_SESSION["username"]=$_POST["username"];
+        $_SESSION["uid"]=get_cust_id($_POST["username"], $_POST["pwd"]);
         header("LOCATION:cust_main.php");
         return;
     }

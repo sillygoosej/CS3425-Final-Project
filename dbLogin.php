@@ -154,5 +154,38 @@ function passwordUpdate($user, $old_passwd, $new_passwd) {
         die();
     }
 }
+
+# we can be assured the customer does exist when this method is used, but -1 is used as a failsafe value
+function get_cust_id($username, $password) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("SELECT ifnull((select customer_id from customer where username = :username and password = :password), -1) id");
+        $statement->bindParam(":username", $username);
+        $statement->bindParam(":password", hash('sha256', $password));
+        $statement->execute();
+        return $statement->fetch()[0];
+        $dbh = null;
+    } catch (PDOException $e) {
+        print "Error!" . $e->getMessage() . "<br/>";
+        die();
+    }
+}
+
+# we can be assured the employee does exist when this method is used, but -1 is used as a failsafe value
+function get_emp_id($username, $password) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("SELECT ifnull((select employee_id from employee where username = :username and password = :password), -1) id");
+        $statement->bindParam(":username", $username);
+        $statement->bindParam(":password", hash('sha256', $password));
+        $statement->execute();
+        return $statement->fetch()[0];
+        $dbh = null;
+    } catch (PDOException $e) {
+        print "Error!" . $e->getMessage() . "<br/>";
+        die();
+    }
+}
+
 ?>
 

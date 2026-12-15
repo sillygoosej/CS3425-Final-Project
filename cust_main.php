@@ -15,11 +15,11 @@
         <br>
         <?php
 
-        if (isset($_SESSION["username"])) {
-            echo '<p align="right"> Welcome '. $_SESSION["username"].'</p>';
+        if (isset($_SESSION["username"]) and !isset($_POST["logout"])) {
+            echo '<p> Welcome '. $_SESSION["username"].'</p>';
             echo "<form action = 'cust_main.php' method = 'POST' >";
-            echo "<p align='right'>";
-            echo "<input type='submit' value='logout (double click)' name='logout'>";
+            echo "<p>";
+            echo "<input type='submit' value='logout' name='logout'>";
             echo "<input type='submit' value='shop' name='shop'>";
             echo "<input type='submit' value='View Orders' name='viewOrders'>";
             echo "<input type='submit' value='Change Password' name='changePassword'>";
@@ -41,27 +41,27 @@
         }
 
         # Shopping Cart Things
-        if (isset($_SESSION["username"])) {
+        if (isset($_SESSION["username"]) and !isset($_POST["logout"])) {
 
             # CartUpdate form submission.
             if (isset($_POST["cartupdate"])) {
                 switch ($_POST["cartupdate"]) {
                     case "Update":
-                        update_cart($_POST["prodID"], $_POST["amount"], 101); # NOTE!!! Customer ID hard set to 101, PLEASE FIX TO PROPER FETCH
+                        update_cart($_POST["prodID"], $_POST["amount"], $_SESSION["uid"]);
                         break;
                     case "Remove":
-                        remove_from_cart($_POST["prodID"], 101); # NOTE!!! Customer ID hard set to 101, PLEASE FIX TO PROPER FETCH
+                        remove_from_cart($_POST["prodID"], $_SESSION["uid"]);
                         break;  
                 }
             }
 
             # AddToCart form submission.
             if (isset($_POST["addToCart"]) and $_POST["amount"] != ""){
-                add_to_cart($_POST["prodID"], $_POST["amount"], 101); # NOTE!!! Customer ID hard set to 101, PLEASE FIX TO PROPER FETCH
+                add_to_cart($_POST["prodID"], $_POST["amount"], $_SESSION["uid"]);
             }
 
             # The Display
-            $cartData = get_cart_data(101); # NOTE!!! Customer ID hard set to 101, PLEASE FIX TO PROPER FETCH
+            $cartData = get_cart_data($_SESSION["uid"]);
             echo "<h3> Your Shopping Cart : </h3>";
             echo "<table border=\"1\">";
             echo "<tr>";
@@ -93,13 +93,30 @@
             }
             echo "</table>";
             echo "<form action = 'cust_main.php' method = 'POST' >";
-            echo "<p1>Final Price at Checkout : " . get_cart_total(101) . " ";
+            echo "<p1>Final Price at Checkout : " . get_cart_total($_SESSION["uid"]) . " ";
             echo "<input type='submit' value='Checkout' name='checkout'>";
-            echo "</p1></form><br><br>";
+            echo "</p1></form>";
+        }
+
+        if (isset($_POST["checkout"])) {
+            $verifyCart = verify_cart($_SESSION["uid"]);
+            if(verify_cart_invalids_exist($verifyCart)) {
+                foreach ($verifyCart as $row) {
+                    if($row[1] == 0) {
+                        echo "<p style=\"color:red;\">The item '" . $row[0] . 
+                            "' does not have sufficient stock or was discontinued! Please remove some/all of this item.</p>";
+                    }
+                }
+            } else {
+                $orderNumber = deploy_order($_SESSION["uid"]);
+                echo "<p style=\"color:green;\">Checkout success! Your order number is : " . $orderNumber . 
+                            " | Select 'View Orders' to track it.";
+            }
         }
 
         if (isset($_POST["shop"]) or isset($_POST["categories"]) or isset($_POST["addToCart"]))  {
             $categories = get_category();
+            echo "<br>";
             echo "<form action = 'cust_main.php' method = 'post'>";
             echo "Select a category: ";
             echo "<select name = 'categories' id = 'categories'>";

@@ -19,6 +19,7 @@ if (isset($_POST["login"])) {
 if ( isset($_POST["login1"]) ) {
     if (empPasswordCheck($_POST["username"], $_POST["pwd"]) == 1){
         $_SESSION["username"]=$_POST["username"];
+        $_SESSION["uid"]=get_emp_id($_POST["username"], $_POST["pwd"]);
         echo "<p>First time employee logins must change password!</p>";
         echo "<form action = 'emp_login.php' method = 'POST'>";
         echo "<input type='submit' name ='changePassword' value='Change Password'>";
@@ -26,6 +27,7 @@ if ( isset($_POST["login1"]) ) {
     }
     else if (authenticateEmp($_POST["username"], $_POST["pwd"]) == 1) {
         $_SESSION["username"]=$_POST["username"];
+        $_SESSION["uid"]=get_emp_id($_POST["username"], $_POST["pwd"]);
         header("LOCATION:emp_main.php");
         return;
     }

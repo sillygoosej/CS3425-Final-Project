@@ -155,7 +155,8 @@ function change_prod_stock($prodID, $newStock, $empID) {
 function get_cart_data($custID) {
     try {
         $dbh = connectDB();
-        $statement = $dbh->prepare("SELECT product_id, (select price from product p where p.product_id = hic.product_id) price, 
+        $statement = $dbh->prepare("SELECT (select p.product_name from product p where p.product_id = hic.product_id), 
+            (select price from product p where p.product_id = hic.product_id) price, 
             quantity, (select price * quantity) subtotal from hasInCart hic where hic.customer_id = :custID");
         $statement->bindParam(":custID", $custID);
         $statement->execute();
@@ -218,7 +219,7 @@ function add_to_cart($prodID, $newAmt, $custID) {
         $statement->bindParam(":prodID", $prodID);
         $statement->bindParam(":custID", $custID);
         $statement->execute();
-        $oldVal = $statement->fetch()[0];
+        $oldVal = $statement->fetch();
 
         if($oldVal == null) {
             $statement = $dbh->prepare("INSERT into hasInCart values (:custID, :prodID, :newAmt)");
@@ -227,8 +228,50 @@ function add_to_cart($prodID, $newAmt, $custID) {
             $statement->bindParam(":custID", $custID);
             $statement->execute();
         }else{
-            update_cart($prodID, $newAmt + $oldVal, $custID);
+            update_cart($prodID, $newAmt + $oldVal[0], $custID);
         }
+        $dbh = null;
+    } catch (PDOException $e) {
+        print "Error!" . $e->getMessage() . "<br/>";
+        die();
+    }
+}
+
+function verify_cart($custID) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("SELECT (select p.product_name from product p where p.product_id = hic.product_id) name, 
+            (hic.quantity <= (select if(p.discontinued = 'yes', 0, act_stock) 
+                from product p where p.product_id = hic.product_id)) isValid
+            from hasInCart hic where hic.customer_id = :custID");
+        $statement->bindParam(":custID", $custID);
+        $statement->execute();
+        return $statement->fetchAll();
+        $dbh = null;
+    } catch (PDOException $e) {
+        print "Error!" . $e->getMessage() . "<br/>";
+        die();
+    }
+}
+
+function verify_cart_invalids_exist($inTable) {
+    foreach ($inTable as $row) {
+        if($row[1] == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+function deploy_order($custID) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("CALL checkout(:custID, @order_id, @out_of_stock)");
+        $statement->bindParam(":custID", $custID);
+        $statement->execute();
+        $statement = $dbh->prepare("SELECT @order_id");
+        $statement->execute();
+        return $statement->fetch()[0];
         $dbh = null;
     } catch (PDOException $e) {
         print "Error!" . $e->getMessage() . "<br/>";

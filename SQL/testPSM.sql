@@ -97,4 +97,21 @@ update hasInCart set quantity = 10 where customer_id = 101 and product_id = 1004
 
 select quantity from hasInCart where customer_id = 101 and product_id = 1011;
 
+select product_id, if(p.discontinued = 'yes', 0, act_stock) from product p;
+
+select (select p.product_name from product p where p.product_id = hic.product_id) name, 
+	(hic.quantity <= (select if(p.discontinued = 'yes', 0, act_stock) 
+		from product p where p.product_id = hic.product_id)) isValid
+	from hasInCart hic where hic.customer_id = 101;
+
+select * from hasInCart where customer_id = 101;
+
+SELECT username, order_number, product_id, product_name, ordered_price, quantity from 
+	((customer natural join orders) natural join hasProduct) 
+	natural join product;
+
+select ifnull((select customer_id from customer where username = "user1"), -1) id;
+select ifnull((select employee_id from employee where username = "user1"), -1) id;
+
+
 
