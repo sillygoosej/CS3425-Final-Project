@@ -110,8 +110,10 @@ SELECT username, order_number, product_id, product_name, ordered_price, quantity
 	((customer natural join orders) natural join hasProduct) 
 	natural join product;
 
-select ifnull((select customer_id from customer where username = "user1"), -1) id;
+select ifnull((select customer_id from customer where username = "user1" and password = "404cdd7bc109c432f8cc2443b45bcfe95980f5107215c645236e577929ac3e52"), -1) id;
 select ifnull((select employee_id from employee where username = "user1"), -1) id;
+
+select * from customer ;
 
 
 

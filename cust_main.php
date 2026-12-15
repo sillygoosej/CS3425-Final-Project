@@ -109,8 +109,12 @@
                 }
             } else {
                 $orderNumber = deploy_order($_SESSION["uid"]);
-                echo "<p style=\"color:green;\">Checkout success! Your order number is : " . $orderNumber . 
-                            " | Select 'View Orders' to track it.";
+                if($orderNumber = null) {
+                    echo "<p style=\"color:red;\">Something unexpected occured! Please try again later.</p>";
+                } else {
+                    echo "<p style=\"color:green;\">Checkout success! Your order number is : " . $orderNumber . 
+                        " | Select 'View Orders' to track it.";
+                }
             }
         }
 
