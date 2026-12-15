@@ -16,10 +16,10 @@
         # Placed to the front so these are changed before any display!
         if(isset($_POST["changeType"])) {
             if ($_POST["changeType"] == "Price" and is_numeric($_POST["changeAmt"])) {
-            change_prod_price($_POST["prodID"], $_POST["changeAmt"], 1); # NOTE!!! Employee ID hard set to 1, PLEASE FIX TO PROPER FETCH
+            change_prod_price($_POST["prodID"], $_POST["changeAmt"], $_SESSION["uid"]);
             }
             if ($_POST["changeType"] == "Stock" and is_numeric($_POST["changeAmt"])) {
-                change_prod_stock($_POST["prodID"], $_POST["changeAmt"], 1); # NOTE!!! Employee ID hard set to 1, PLEASE FIX TO PROPER FETCH
+                change_prod_stock($_POST["prodID"], $_POST["changeAmt"], $_SESSION["uid"]);
             }
         }
 

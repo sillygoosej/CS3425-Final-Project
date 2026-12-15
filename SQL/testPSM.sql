@@ -115,7 +115,9 @@ select ifnull((select employee_id from employee where username = "user1"), -1) i
 
 select * from customer;
 
+select * from hasInCart hic where hic.customer_id = 100;
+
 select sha2("isaack", 256);
 
-
+select * from productHistory ph;
 
