@@ -177,7 +177,8 @@ function get_emp_id($username, $password) {
         $dbh = connectDB();
         $statement = $dbh->prepare("SELECT ifnull((select employee_id from employee where username = :username and password = :password), -1) id");
         $statement->bindParam(":username", $username);
-        $statement->bindParam(":password", hash('sha256', $password));
+        $hashed = hash('sha256', $password);
+        $statement->bindParam(":password", $hashed);
         $statement->execute();
         return $statement->fetch()[0];
         $dbh = null;

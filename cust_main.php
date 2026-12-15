@@ -43,6 +43,14 @@
         # Shopping Cart Things
         if (isset($_SESSION["username"]) and !isset($_POST["logout"])) {
 
+            # Initial Checkout Updates Before Display
+            if (isset($_POST["checkout"])) {
+                $verifyCart = verify_cart($_SESSION["uid"]);
+                if(!verify_cart_invalids_exist($verifyCart)) {
+                    $orderNumber = deploy_order($_SESSION["uid"]);
+                }
+            }
+
             # CartUpdate form submission.
             if (isset($_POST["cartupdate"])) {
                 switch ($_POST["cartupdate"]) {
@@ -73,16 +81,16 @@
             echo "</tr>";
             foreach ($cartData as $row) {
                 echo "<tr>";
-                echo "<td>" . $row[0] . "</td>";
                 echo "<td>" . $row[1] . "</td>";
+                echo "<td>" . $row[2] . "</td>";
                 echo "<td>";
                     echo "<form action = 'cust_main.php' method = 'POST' >";
-                    echo "<input type='number' name='amount' value=" . $row[2] . ">";
+                    echo "<input type='number' name='amount' value=" . $row[3] . ">";
                     echo "<input type='hidden' name='prodID' value=" . $row[0] . ">";
                     echo "<input type='submit' value='Update' name='cartupdate'>";
                     echo "</form>";
                 echo "</td>";
-                echo "<td>" . $row[3] . "</td>";
+                echo "<td>" . $row[4] . "</td>";
                 echo "<td>";
                     echo "<form action = 'cust_main.php' method = 'POST' >";
                     echo "<input type='hidden' name='prodID' value=" . $row[0] . ">";
@@ -99,8 +107,10 @@
         }
 
         if (isset($_POST["checkout"])) {
-            $verifyCart = verify_cart($_SESSION["uid"]);
             if(verify_cart_invalids_exist($verifyCart)) {
+                if(sizeof($verifyCart) == 0) {
+                    echo "<p style=\"color:red;\">There is nothing in the cart!</p>";
+                }
                 foreach ($verifyCart as $row) {
                     if($row[1] == 0) {
                         echo "<p style=\"color:red;\">The item '" . $row[0] . 
@@ -108,11 +118,10 @@
                     }
                 }
             } else {
-                $orderNumber = deploy_order($_SESSION["uid"]);
-                if($orderNumber = null) {
+                if($orderNumber == null) {
                     echo "<p style=\"color:red;\">Something unexpected occured! Please try again later.</p>";
                 } else {
-                    echo "<p style=\"color:green;\">Checkout success! Your order number is : " . $orderNumber . 
+                    echo "<p style=\"color:green;\">Checkout success! Your order number is : " . $orderNumber[0] . 
                         " | Select 'View Orders' to track it.";
                 }
             }

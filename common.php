@@ -155,7 +155,7 @@ function change_prod_stock($prodID, $newStock, $empID) {
 function get_cart_data($custID) {
     try {
         $dbh = connectDB();
-        $statement = $dbh->prepare("SELECT (select p.product_name from product p where p.product_id = hic.product_id), 
+        $statement = $dbh->prepare("SELECT product_id, (select p.product_name from product p where p.product_id = hic.product_id), 
             (select price from product p where p.product_id = hic.product_id) price, 
             quantity, (select price * quantity) subtotal from hasInCart hic where hic.customer_id = :custID");
         $statement->bindParam(":custID", $custID);
@@ -255,6 +255,9 @@ function verify_cart($custID) {
 }
 
 function verify_cart_invalids_exist($inTable) {
+    if(sizeof($inTable) == 0) {
+        return 1;
+    }
     foreach ($inTable as $row) {
         if($row[1] == 0) {
             return 1;
@@ -271,7 +274,7 @@ function deploy_order($custID) {
         $statement->execute();
         $statement = $dbh->prepare("SELECT @order_id");
         $statement->execute();
-        return $statement->fetch()[0];
+        return $statement->fetch();
         $dbh = null;
     } catch (PDOException $e) {
         print "Error!" . $e->getMessage() . "<br/>";

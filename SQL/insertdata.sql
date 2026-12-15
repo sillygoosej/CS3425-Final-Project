@@ -1,7 +1,7 @@
 delete from employee;
 insert into employee values
 	(1, 'jeand', 'jeand@email.com', 'e7cf3ef4f17c3999a94f2c6f612e8a888e5b1026878e4e19398b23bd38ec221a', 'no'),
-	(2, 'isaack', 'isaack@email.com', 'c206fbbc248aaa2209e3f4d6470293cff4e0bec8b6e3b10ed84cb461532d6c2b', 'yes');
+	(2, 'isaack', 'isaack@email.com', 'cfeee359df73e5bb8fa62d8b06a2323ae2ef900045ed9836a4b7defbaa631f20', 'yes');
 
 delete from category;
 insert into category values
